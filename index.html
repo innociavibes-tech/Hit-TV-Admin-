@@ -172,7 +172,7 @@ db.ref('requests').on('value',s=>{ let v=s.val()||{}; let keys=Object.keys(v); d
 db.ref('liveOverride').on('value',s=>{ let d=s.val(); document.getElementById('overrideInfo').innerHTML=d?`<b>${esc(d.title)}</b><p>${d.type}</p>`:'No override.'; });
 db.ref('users').on('value',s=>{ allUsers=s.val()||{}; renderUsers(); });
 setInterval(()=>{ let d=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Kampala"})); document.getElementById('clock').innerText=d.toLocaleTimeString(); },1000);
-- END =====
+
  
 </script>
 </body>

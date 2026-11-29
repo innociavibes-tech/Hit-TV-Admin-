@@ -30,7 +30,7 @@ input,select{width:100%;background:#1a1a1a;border:1px solid #2a2a2a;color:#fff;p
 </style>
 </head>
 <body>
-<div id="login"><div class="loginBox"><h1>Hit TV <span style="color:#1a2fd6">ADMIN</span></h1><p style="color:#aaa;margin:8px 0 14px">By Inno - Private Only</p><input type="password" id="pinInput" placeholder="Enter Admin PIN"><button class="btn" onclick="checkPin()">LOGIN</button><p style="font-size:11px;color:#888">Default PIN: <b style="color:#fff">1234</b></p></div></div>
+<div id="login"><div class="loginBox"><h1>Hit TV <span style="color:#1a2fd6">ADMIN</span></h1><p style="color:#aaa;margin:8px 0 14px">By Inno - Private Only</p><input type="password" id="pinInput" placeholder="Enter Admin PIN"><button class="btn" id="loginBtn" onclick="checkPin()">LOGIN</button><p style="font-size:11px;color:#888">Default PIN: <b style="color:#fff">1234</b></p></div></div>
 <div class="app">
 <div class="top"><b>Hit TV <span>ADMIN</span></b><button class="logout" onclick="logout()">Logout</button></div>
 <div class="liveCard"><small><span class="liveDot">● LIVE NOW</span> • <span id="clock">--:--:--</span> Kampala</small><h2 id="adminNow">-</h2><p id="adminDetail" style="color:#888;font-size:13px">Waiting...</p><div class="row" style="margin-top:10px"><button class="btn orange" onclick="doControl('next')">⏭ NEXT</button><button class="btn red" onclick="doControl('restart')">↻ RESTART LIVE</button></div></div>
@@ -96,7 +96,29 @@ input,select{width:100%;background:#1a1a1a;border:1px solid #2a2a2a;color:#fff;p
  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
+// ===== FIX 1: LOGIN FIRST - BEFORE FIREBASE - SO BUTTON NEVER DIES =====
 const ADMIN_PIN = "1234";
+function checkPin(){
+  var inp = document.getElementById('pinInput');
+  var v = inp ? inp.value.trim() : '';
+  if(v === ADMIN_PIN){
+    document.getElementById('login').style.display='none';
+    try{ localStorage.setItem('hitAdmin','yes'); }catch(e){}
+  } else {
+    alert('Wrong PIN! Use 1234');
+  }
+}
+function logout(){ try{ localStorage.removeItem('hitAdmin'); }catch(e){} location.reload(); }
+if(localStorage.getItem('hitAdmin')==='yes') document.getElementById('login').style.display='none';
+// Enter key also logs in
+document.addEventListener('DOMContentLoaded', function(){
+  var p = document.getElementById('pinInput');
+  if(p) p.addEventListener('keydown', function(e){ if(e.key==='Enter') checkPin(); });
+  var b = document.getElementById('loginBtn');
+  if(b) b.addEventListener('click', function(e){ e.preventDefault(); checkPin(); });
+});
+
+// ===== FIREBASE - WRAPPED SO IT CANNOT KILL LOGIN =====
 const firebaseConfig = {
   apiKey: "AIzaSyBT9bXCGb6WgriW1wodo6IeRKOUQ5jdCes",
   authDomain: "hit-tv-app-40fb9.firebaseapp.com",
@@ -106,20 +128,32 @@ const firebaseConfig = {
   messagingSenderId: "740828744097",
   appId: "1:740828744097:web:49104b3522d02de64ce3e0"
 };
-firebase.initializeApp(firebaseConfig);const db=firebase.database();
-function checkPin(){ if(document.getElementById('pinInput').value===ADMIN_PIN){ document.getElementById('login').style.display='none'; localStorage.setItem('hitAdmin','yes'); } else alert('Wrong PIN!'); }
-function logout(){ localStorage.removeItem('hitAdmin'); location.reload(); }
-if(localStorage.getItem('hitAdmin')==='yes') document.getElementById('login').style.display='none';
+var db = null;
+try{
+  if(typeof firebase !== 'undefined'){
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+  }
+}catch(e){ console.log('Firebase init error:', e); }
+
 function showTab(id,el){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); el.classList.add('active'); }
 function esc(s){ return String(s||'').replace(/'/g,"").replace(/"/g,''); }
-function doControl(a){ db.ref('control').set({action:a}); alert(a==='next'?'Next...':'Restarted!'); }
+
+// ===== FIX 2: GET NAME FROM ANY FIELD - VIEWER APP SAVES DIFFERENT NAMES =====
+function getDisplayName(u){
+  if(!u) return 'Viewer';
+  var n = u.name || u.displayName || u.viewerName || u.username || u.userName || u.viewer || u.profileName;
+  if(n && String(n).trim() !== '' && String(n).toLowerCase() !== 'viewer') return String(n).trim();
+  // If name is still "Viewer" but we have email, use email name
+  if(u.email) return String(u.email).split('@')[0];
+  return 'Viewer';
+}
+function doControl(a){ if(!db) return; db.ref('control').set({action:a}); alert(a==='next'?'Next...':'Restarted!'); }
 function addLineup(){ let t=document.getElementById('lTitle').value.trim(),u=document.getElementById('lUrl').value.trim(); if(!t||!u) return alert('Fill Title + Link'); db.ref('lineup').push({title:t,url:u,detail:document.getElementById('lDetail').value.trim(),duration:parseInt(document.getElementById('lDur').value)||240,order:parseInt(document.getElementById('lOrder').value)||0}); alert('Added!'); }
 function delLineup(k){ if(confirm('Delete?')) db.ref('lineup/'+k).remove(); }
 function startOverride(){ let t=document.getElementById('oTitle').value.trim(),u=document.getElementById('oUrl').value.trim(); if(!t||!u) return alert('Fill Title + Link'); db.ref('liveOverride').set({title:t,url:u,detail:'INSTANT LIVE',type:'video',startedAt:Date.now()}); alert('YOU ARE LIVE!'); }
 function startCamera(){ db.ref('liveOverride').set({title:'CAMERA LIVE - Hit TV by Inno',type:'camera',startedAt:Date.now()}); alert('CAMERA LIVE'); }
 function stopOverride(){ db.ref('liveOverride').remove(); alert('Back to Lineup'); }
-
-// --- SET PROGRAM ---
 function addProgram(){
   let t=document.getElementById('pTitle').value.trim(),u=document.getElementById('pUrl').value.trim(),tm=document.getElementById('pTime').value;
   if(!t||!u||!tm) return alert('Fill Title + Link + Time');
@@ -130,7 +164,6 @@ function addProgram(){
 }
 function delProgram(k){ if(confirm('Delete program?')) db.ref('programs/'+k).remove(); }
 function stopProgramNow(k){ if(confirm('Stop this program now? It will go back to lineup.')){ db.ref('control').set({action:'stopProgram',programKey:k}); } }
-
 function addAudio(){ let t=document.getElementById('aTitle').value.trim(),u=document.getElementById('aUrl').value.trim(); if(!t||!u) return alert('Fill Title + Link'); db.ref('audioStreams').push({title:t,url:u,detail:document.getElementById('aDetail').value.trim()}); alert('Audio Added'); }
 function delAudio(k){ if(confirm('Delete?')) db.ref('audioStreams/'+k).remove(); }
 function clearComments(){ if(confirm('Clear?')) db.ref('comments').remove(); }
@@ -140,8 +173,30 @@ function clearTicker(){ db.ref('ticker').remove(); }
 function saveNotif(){ let v=document.getElementById('notifInput').value.trim(); if(v) db.ref('notification').set({text:v}); }
 function clearNotif(){ db.ref('notification').remove(); }
 
-// --- USERS + LAST SEEN ---
+// --- USERS + LAST SEEN - FIXED ---
 let allUsers = {};
+let viewersMap = {};
+function mergeUsers(){
+  // Merge viewers into allUsers so Admin sees names even if Viewer app saved to /viewers only
+  var merged = {};
+  Object.keys(allUsers).forEach(function(k){ merged[k] = Object.assign({}, allUsers[k]); });
+  Object.keys(viewersMap).forEach(function(k){
+    var v = viewersMap[k] || {};
+    if(merged[k]){
+      // If users entry has no real name, take viewers name
+      if(!getDisplayName(merged[k]) || getDisplayName(merged[k])==='Viewer'){
+        merged[k].name = getDisplayName(v);
+      }
+      if(v.lastSeen) merged[k].lastSeen = v.lastSeen;
+      if(v.online !== undefined) merged[k].online = v.online;
+      if(v.lastSeenText) merged[k].lastSeenText = v.lastSeenText;
+    } else {
+      merged[k] = v;
+    }
+  });
+  allUsers = merged;
+  renderUsers();
+}
 function renderUsers(){
   let q=(document.getElementById('userSearch').value||'').toLowerCase();
   let keys=Object.keys(allUsers).sort((a,b)=>(allUsers[b].lastSeen||0)-(allUsers[a].lastSeen||0));
@@ -152,17 +207,19 @@ function renderUsers(){
   let html='';
   keys.forEach(k=>{
     let u=allUsers[k];
-    if(q && !( (u.name||'').toLowerCase().includes(q) || k.toLowerCase().includes(q) )) return;
+    let displayName = getDisplayName(u);
+    if(q && !( displayName.toLowerCase().includes(q) || k.toLowerCase().includes(q) )) return;
     let ago = u.lastSeen ? Math.floor((Date.now()-u.lastSeen)/60000) + ' min ago' : 'Unknown';
     if(u.lastSeen && (Date.now()-u.lastSeen)<60000) ago='Just now';
-    html+=`<div class="item"><div><b>${u.online?'<span class="userOnline"></span>':'<span class="userOffline"></span>'} ${esc(u.name||'Viewer')}</b><p>ID: ${k.slice(0,18)}...<br>Last Seen: ${esc(u.lastSeenText||ago)} • ${ago}</p></div><button class="btn small red" onclick="removeUser('${k}')">Remove</button></div>`;
+    html+=`<div class="item"><div><b>${u.online?'<span class="userOnline"></span>':'<span class="userOffline"></span>'} ${esc(displayName)}</b><p>ID: ${k.slice(0,18)}...<br>Last Seen: ${esc(u.lastSeenText||ago)} • ${ago}</p></div><button class="btn small red" onclick="removeUser('${k}')">Remove</button></div>`;
   });
   document.getElementById('userList').innerHTML=html||'No users yet. Users appear when they open Viewers app.';
 }
-function removeUser(k){ if(confirm('Remove this user?')) db.ref('users/'+k).remove(); }
-function clearOfflineUsers(){ if(!confirm('Delete all OFFLINE users?')) return; Object.keys(allUsers).forEach(k=>{ if(!allUsers[k].online) db.ref('users/'+k).remove(); }); }
+function removeUser(k){ if(confirm('Remove this user?')){ db.ref('users/'+k).remove(); if(db) db.ref('viewers/'+k).remove(); } }
+function clearOfflineUsers(){ if(!confirm('Delete all OFFLINE users?')) return; Object.keys(allUsers).forEach(k=>{ if(!allUsers[k].online){ db.ref('users/'+k).remove(); db.ref('viewers/'+k).remove(); } }); }
 
 // LISTENERS
+if(db){
 db.ref('nowPlaying').on('value',s=>{ let d=s.val(); if(d){ document.getElementById('adminNow').innerText=d.title; document.getElementById('adminDetail').innerText=(d.type||'')+' • '+new Date(d.startedAt).toLocaleTimeString(); if(d.type==='PROGRAM') document.getElementById('nowProg').innerHTML=`<b>${esc(d.title)}</b><p>PROGRAM PLAYING • Started ${new Date(d.startedAt).toLocaleTimeString()}</p>`; else document.getElementById('nowProg').innerHTML='No program playing. Playing lineup.'; }});
 db.ref('lineup').on('value',s=>{ let v=s.val()||{}; let keys=Object.keys(v); document.getElementById('cLineup').innerText=keys.length; document.getElementById('lineupCount').innerText=keys.length; let html=''; keys.sort((a,b)=>(v[a].order||0)-(v[b].order||0)).forEach(k=>{ let it=v[k]; html+=`<div class="item"><div><b>${esc(it.title)}</b><p>Order ${it.order||0} • ${it.duration||240}s</p></div><button class="btn small red" onclick="delLineup('${k}')">Delete</button></div>`; }); document.getElementById('lineupList').innerHTML=html||'No videos.'; });
 db.ref('programs').on('value',s=>{ let v=s.val()||{}; let keys=Object.keys(v); document.getElementById('cPrograms').innerText=keys.length; document.getElementById('progCount').innerText=keys.length; let html=''; keys.forEach(k=>{ let p=v[k]; html+=`<div class="item"><div><b>${esc(p.title)}</b><p>⏰ ${p.startTime} • ${p.duration}s • ${esc(p.detail||'')}</p></div><div><button class="btn small orange" onclick="stopProgramNow('${k}')">Stop</button> <button class="btn small red" onclick="delProgram('${k}')">Delete</button></div></div>`; }); document.getElementById('programList').innerHTML=html||'No programs.'; });
@@ -170,10 +227,21 @@ db.ref('audioStreams').on('value',s=>{ let v=s.val()||{}; let html=''; Object.ke
 db.ref('comments').on('value',s=>{ let v=s.val()||{}; let html=''; Object.keys(v).reverse().forEach(k=>{ html+=`<div class="item"><div><b>${esc(v[k].text)}</b><p>${new Date(v[k].time).toLocaleString()}</p></div></div>`; }); document.getElementById('commentList').innerHTML=html||'No comments.'; });
 db.ref('requests').on('value',s=>{ let v=s.val()||{}; let keys=Object.keys(v); document.getElementById('cRequests').innerText=keys.length; let html=''; keys.reverse().forEach(k=>{ let r=v[k]; html+=`<div class="item"><div><b>${esc(r.name)} - ${esc(r.song)}</b><p>${esc(r.phone||'')} • ${esc(r.link||'')}</p></div></div>`; }); document.getElementById('requestList').innerHTML=html||'No requests.'; });
 db.ref('liveOverride').on('value',s=>{ let d=s.val(); document.getElementById('overrideInfo').innerHTML=d?`<b>${esc(d.title)}</b><p>${d.type}</p>`:'No override.'; });
-db.ref('users').on('value',s=>{ allUsers=s.val()||{}; renderUsers(); });
-setInterval(()=>{ let d=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Kampala"})); document.getElementById('clock').innerText=d.toLocaleTimeString(); },1000);
-
- 
-</script>
-</body>
-</html>
+// FIX: Listen to BOTH users AND viewers
+db.ref('users').on('value',s=>{ allUsers=s.val()||{}; mergeUsers(); });
+db.ref('viewers').on('value',s=>{
+  viewersMap=s.val()||{};
+  // Auto-fix: if viewer has real name but users entry is Viewer, copy it to users
+  Object.keys(viewersMap).forEach(function(k){
+    var nm = getDisplayName(viewersMap[k]);
+    if(nm && nm!=='Viewer'){
+      var cur = (allUsers[k]||{});
+      if(getDisplayName(cur)==='Viewer'){
+        db.ref('users/'+k).update({name:nm, displayName:nm, viewerName:nm});
+      }
+    }
+  });
+  mergeUsers();
+});
+}
+setInterval(()=>{ let d=new Date(new Date().toLocaleS

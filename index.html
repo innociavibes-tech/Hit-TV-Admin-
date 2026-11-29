@@ -172,6 +172,34 @@ db.ref('requests').on('value',s=>{ let v=s.val()||{}; let keys=Object.keys(v); d
 db.ref('liveOverride').on('value',s=>{ let d=s.val(); document.getElementById('overrideInfo').innerHTML=d?`<b>${esc(d.title)}</b><p>${d.type}</p>`:'No override.'; });
 db.ref('users').on('value',s=>{ allUsers=s.val()||{}; renderUsers(); });
 setInterval(()=>{ let d=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Kampala"})); document.getElementById('clock').innerText=d.toLocaleTimeString(); },1000);
+// ===== ADMIN - FIX NAMES - START =====
+(function(){
+  // 1. Listen to BOTH places - users AND viewers
+  // If a viewer is in 'viewers' but not in 'users', copy his name to 'users'
+  try{
+    var database = null;
+    if(typeof firebase !== 'undefined' && firebase.database) database = firebase.database();
+    else if(typeof db !== 'undefined' && db) database = db;
+    if(!database) return;
+
+    // When a new viewer joins, copy name to users list
+    database.ref('viewers').on('child_added', function(snap){
+      var v = snap.val() || {};
+      var name = v.name || v.displayName || v.viewerName || v.username;
+      if(!name) return;
+      var id = snap.key;
+      // Also update in users so Admin list shows name
+      database.ref('users/' + id).update({ name: name, displayName: name });
+    });
+    database.ref('viewers').on('child_changed', function(snap){
+      var v = snap.val() || {};
+      var name = v.name || v.displayName || v.viewerName || v.username;
+      if(!name) return;
+      database.ref('users/' + snap.key).update({ name: name, displayName: name });
+    });
+  }catch(e){ console.log(e); }
+})();
+// ===== ADMIN - FIX NAMES - END =====
 </script>
 </body>
 </html>

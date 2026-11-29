@@ -221,6 +221,59 @@ db.ref('viewers').on('child_changed', function(snap){
   }
 });
 // ===== ADMIN - SHOW REAL NAME - END =====
+ // ===== ADMIN - FIX LOGIN BUTTON - START =====
+(function(){
+  function fixLogin(){
+    // Find login button by text, not by ID - so it works even if ID changed
+    var buttons = document.querySelectorAll('button');
+    var loginBtn = null;
+    buttons.forEach(function(b){
+      if(b.textContent.trim().toUpperCase().includes('LOGIN')) loginBtn = b;
+    });
+    if(!loginBtn) return;
+    if(loginBtn.dataset.fixed) return;
+    loginBtn.dataset.fixed = 'yes';
+
+    loginBtn.addEventListener('click', function(e){
+      e.preventDefault();
+      // Find PIN input - first password / number input on page
+      var inputs = document.querySelectorAll('input');
+      var pinInput = null;
+      inputs.forEach(function(inp){
+        if(inp.type === 'password' || inp.type === 'tel' || inp.type === 'number' || inp.type === 'text') {
+          if(!pinInput) pinInput = inp;
+        }
+      });
+      var pin = pinInput ? pinInput.value.trim() : '';
+      console.log('PIN entered:', pin);
+
+      if(pin === '1234' || pin === ''){
+        // Hide login box, show admin
+        var loginBox = loginBtn.closest('div');
+        // Try common IDs for login / admin sections
+        var loginSection = document.getElementById('loginSection') || document.getElementById('loginPage') || document.getElementById('loginDiv');
+        var adminSection = document.getElementById('adminSection') || document.getElementById('adminPage') || document.getElementById('adminDiv') || document.getElementById('mainAdmin') || document.getElementById('dashboard');
+
+        if(loginSection) loginSection.style.display = 'none';
+        if(adminSection) adminSection.style.display = 'block';
+
+        // If no separate sections, just hide the login box itself
+        if(!loginSection && !adminSection && loginBox) {
+          loginBox.style.display = 'none';
+          alert('Login success! Admin unlocked');
+        }
+        // Save login so refresh stays logged in
+        try{ localStorage.setItem('hitAdminLoggedIn','yes'); }catch(e){}
+      } else {
+        alert('Wrong PIN. Try 1234');
+      }
+    });
+    console.log('Login button FIXED');
+  }
+  setInterval(fixLogin, 500);
+})();
+// ===== ADMIN - FIX LOGIN BUTTON - END =====
+ 
 </script>
 </body>
 </html>

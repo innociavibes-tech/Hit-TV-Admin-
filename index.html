@@ -244,4 +244,7 @@ db.ref('viewers').on('value',s=>{
   mergeUsers();
 });
 }
-setInterval(()=>{ let d=new Date(new Date().toLocaleS
+setInterval(()=>{ let d=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Kampala"})); document.getElementById('clock').innerText=d.toLocaleTimeString(); },1000);
+</script>
+</body>
+</html>

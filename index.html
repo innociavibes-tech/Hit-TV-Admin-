@@ -172,34 +172,55 @@ db.ref('requests').on('value',s=>{ let v=s.val()||{}; let keys=Object.keys(v); d
 db.ref('liveOverride').on('value',s=>{ let d=s.val(); document.getElementById('overrideInfo').innerHTML=d?`<b>${esc(d.title)}</b><p>${d.type}</p>`:'No override.'; });
 db.ref('users').on('value',s=>{ allUsers=s.val()||{}; renderUsers(); });
 setInterval(()=>{ let d=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Kampala"})); document.getElementById('clock').innerText=d.toLocaleTimeString(); },1000);
-// ===== ADMIN - FIX NAMES - START =====
-(function(){
-  // 1. Listen to BOTH places - users AND viewers
-  // If a viewer is in 'viewers' but not in 'users', copy his name to 'users'
-  try{
-    var database = null;
-    if(typeof firebase !== 'undefined' && firebase.database) database = firebase.database();
-    else if(typeof db !== 'undefined' && db) database = db;
-    if(!database) return;
+// ===== ADMIN - HIT TV 40 - CORRECT CONFIG - START =====
+// Use YOUR config - hit-tv-app-40fb9
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY_FROM_FIREBASE",
+  authDomain: "hit-tv-app-40fb9.firebaseapp.com",
+  databaseURL: "https://hit-tv-app-40fb9-default-rtdb.firebaseio.com",
+  projectId: "hit-tv-app-40fb9",
+  storageBucket: "hit-tv-app-40fb9.firebasestorage.app",
+  messagingSenderId: "740828744097",
+  appId: "1:740828744097:web:49104b3522d02de64ce3e0"
+};
 
-    // When a new viewer joins, copy name to users list
-    database.ref('viewers').on('child_added', function(snap){
-      var v = snap.val() || {};
-      var name = v.name || v.displayName || v.viewerName || v.username;
-      if(!name) return;
-      var id = snap.key;
-      // Also update in users so Admin list shows name
-      database.ref('users/' + id).update({ name: name, displayName: name });
-    });
-    database.ref('viewers').on('child_changed', function(snap){
-      var v = snap.val() || {};
-      var name = v.name || v.displayName || v.viewerName || v.username;
-      if(!name) return;
-      database.ref('users/' + snap.key).update({ name: name, displayName: name });
-    });
-  }catch(e){ console.log(e); }
-})();
-// ===== ADMIN - FIX NAMES - END =====
+// Init only once
+if(!firebase.apps.length){
+  firebase.initializeApp(firebaseConfig);
+}
+var db = firebase.database();
+
+// ===== ADMIN - SHOW REAL NAME - START =====
+function getRealName(user){
+  if(!user) return 'Viewer';
+  return user.name || user.displayName || user.viewerName || user.username || user.userName || 'Viewer';
+}
+
+// Listen to USERS
+db.ref('users').on('value', function(snap){
+  var users = snap.val() || {};
+  console.log('USERS FROM FIREBASE:', users);
+  // Here you render your list - use getRealName(u) for each user
+  // Example: document.getElementById('userList').innerHTML = ...
+  // For each user: name = getRealName(u), id = key
+});
+
+// ALSO listen to VIEWERS - and copy name to users so list updates
+db.ref('viewers').on('child_added', function(snap){
+  var v = snap.val() || {};
+  var name = v.name || v.displayName || v.viewerName;
+  if(name){
+    db.ref('users/' + snap.key).update({ name: name, displayName: name });
+  }
+});
+db.ref('viewers').on('child_changed', function(snap){
+  var v = snap.val() || {};
+  var name = v.name || v.displayName || v.viewerName;
+  if(name){
+    db.ref('users/' + snap.key).update({ name: name, displayName: name });
+  }
+});
+// ===== ADMIN - SHOW REAL NAME - END =====
 </script>
 </body>
 </html>

@@ -245,6 +245,67 @@ db.ref('viewers').on('value',s=>{
 });
 }
 setInterval(()=>{ let d=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Kampala"})); document.getElementById('clock').innerText=d.toLocaleTimeString(); },1000);
+<!-- ===== HIT TV - ADMIN BLACK SIGNAL - PASTE AT BOTTOM OF ADMIN ===== -->
+(function(){
+  function getDB(){
+    try{
+      if(typeof firebase !== 'undefined' && firebase.database) return firebase.database();
+      if(typeof db !== 'undefined' && db) return db;
+    }catch(e){}
+    return null;
+  }
+  function sendBlack(action){
+    var database = getDB();
+    if(!database){ console.log('ADMIN: Firebase not found, black not sent'); return; }
+    var sig = { command: 'black', action: action || 'next', at: Date.now() };
+    try{
+      // Send on 3 paths - one of them your Viewers already listen to
+      database.ref('control').set(sig);
+      database.ref('liveControl').set(sig);
+      database.ref('blackSignal').set(sig);
+      database.ref('controls/black').set(sig);
+      console.log('ADMIN BLACK SENT:', action);
+    }catch(e){ console.log('ADMIN BLACK ERROR', e); }
+  }
+
+  // Wrap your NEXT and RESTART buttons - don't break them
+  // When you press NEXT: 1. Send Black to Viewers 2. Wait 2 sec 3. Do your normal NEXT
+  var origControl = window.doControl;
+  if(typeof origControl === 'function' && !origControl._hitBlackWrapped){
+    var wrapped = function(action){
+      if(action === 'next' || action === 'restart'){
+        sendBlack(action);
+        // Give viewers 2 sec black, then do real NEXT
+        setTimeout(function(){ origControl(action); }, 2000);
+        return;
+      }
+      return origControl(action);
+    };
+    wrapped._hitBlackWrapped = true;
+    window.doControl = wrapped;
+    console.log('ADMIN BLACK WRAPPED - NEXT will send black first');
+  } else {
+    // If doControl not found yet, watch buttons directly
+    setInterval(function(){
+      var btns = document.querySelectorAll('button');
+      btns.forEach(function(b){
+        if(b.dataset.hitBlack) return;
+        var txt = (b.innerText || '').toUpperCase();
+        if(txt.indexOf('NEXT') !== -1){
+          b.dataset.hitBlack = 'yes';
+          b.addEventListener('click', function(){ sendBlack('next'); }, true);
+        }
+        if(txt.indexOf('RESTART') !== -1){
+          b.dataset.hitBlack = 'yes';
+          b.addEventListener('click', function(){ sendBlack('restart'); }, true);
+        }
+      });
+    }, 500);
+  }
+
+  // Also expose for you to test in console: adminBlack()
+  window.adminBlack = function(){ sendBlack('next'); };
+})();
 </script>
 </body>
 </html>

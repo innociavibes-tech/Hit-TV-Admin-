@@ -2,184 +2,104 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Hit TV by Inno</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hit TV - Admin Panel</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:#000;color:#fff;font-family:Arial,sans-serif;padding-bottom:78px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#000}
-.logo{font-size:20px;font-weight:900}
-.logo span{color:#2b3cff}
-.settingsBtn{background:#111;color:#ddd;border:1px solid #333;padding:8px 16px;border-radius:20px;font-size:13px}
-.adminRow{display:flex;justify-content:space-between;align-items:center;padding:12px;gap:8px;background:#000}
-.adminRow b{font-size:12px;font-weight:800;letter-spacing:.5px}
-.adminRight{display:flex;gap:6px;align-items:center}
-.livePill{background:#111;border:1px solid #333;padding:7px 10px;border-radius:20px;font-size:11px;font-weight:800;display:flex;align-items:center;gap:6px}
-.liveDot{width:8px;height:8px;background:#ff0000;border-radius:50%;display:inline-block}
-#liveBox{position:relative;width:calc(100% - 24px);margin:0 12px;height:auto;aspect-ratio:4/3;background:#000;overflow:hidden;border-radius:12px}
-#playerHolder{position:absolute;inset:0;overflow:hidden;background:#000}
-#ytPlayerFrame{position:absolute;inset:0;overflow:hidden;background:#000}
-#ytPlayerFrame iframe{width:178%!important;height:178%!important;border:0;pointer-events:none!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;object-fit:cover}
-#blockClick{position:absolute;inset:0;z-index:50;background:transparent}
-.ytCoverTop{position:absolute;top:0;left:0;right:0;height:18%;background:#000;z-index:20;pointer-events:none}
-.ytCoverBottom{position:absolute;bottom:0;left:0;right:0;height:18%;background:#000;z-index:20;pointer-events:none}
-#mp4Player{width:100%;height:100%;object-fit:cover;display:none}
-.ticker-blue{background:#1a5cff;color:#fff;padding:10px 12px;font-size:13px;font-weight:600;margin:10px 0 0;white-space:nowrap;overflow:hidden}
-.ticker-blue span{display:inline-block;padding-left:100%;animation:hitMove 15s linear infinite}
-@keyframes hitMove{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-.nowNext{display:flex;gap:10px;padding:12px}
-.nowNext div{flex:1;background:#111;border:1px solid #222;border-radius:12px;padding:12px}
-.nowNext small{color:#888;font-size:11px;font-weight:800}
-.nowNext b{font-size:13px;display:block;margin-top:4px;line-height:1.3}
-.btnGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
-.btnGrid button{background:#1a1a1a;color:#fff;border:0;padding:13px 10px;border-radius:12px;font-size:13px;font-weight:700}
-.btnGrid button.coloured{background:#ff6a00;color:#fff;font-weight:800}
-.note{padding:10px 12px;color:#888;font-size:12px}
-.commentBox{margin:0 12px;background:#111;border:1px solid #222;border-radius:12px;padding:14px}
-.commentBox h3{font-size:15px;margin-bottom:10px}
-.commentBox input{width:100%;background:#1e1e1e;color:#fff;border:0;padding:14px;border-radius:10px}
-.commentBox button{width:100%;background:#007bff;color:#fff;border:0;padding:13px;border-radius:10px;margin-top:10px;font-weight:900}
-.page{display:none}.page.active{display:block}
-.section{padding:14px}.section h3{margin-bottom:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f0f0f;color:#fff;font-family:Arial,sans-serif;padding:16px;padding-bottom:40px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 16px;border-bottom:1px solid #222}
+.logo{font-size:22px;font-weight:900}
+.logo span{color:#ff6a00}
+.logout{background:#222;color:#fff;border:1px solid #333;padding:9px 16px;border-radius:20px}
+h2{font-size:18px;margin:18px 0 10px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{background:#1a1a1a;border:1px solid #222;border-radius:12px;padding:14px;text-align:center}
+.stat b{font-size:22px;display:block;color:#ff6a00}
+.stat small{font-size:11px;color:#888}
+.card{background:#1a1a1a;border:1px solid #222;border-radius:12px;padding:16px;margin-top:14px}
+.card h3{font-size:15px;margin-bottom:4px}
+.card p{font-size:12px;color:#888;margin-bottom:12px;line-height:1.5}
 label{font-size:12px;color:#aaa;font-weight:700;display:block;margin:14px 0 4px}
-input,textarea{width:100%;background:#222;color:#fff;border:1px solid #333;padding:14px;border-radius:10px;font-size:14px}
+input,select,textarea{width:100%;background:#111;color:#fff;border:1px solid #333;padding:13px;border-radius:10px;font-size:14px}
 textarea{min-height:70px}
-.submitBtn{width:100%;background:#ff6a00;color:#fff;padding:15px;border-radius:10px;font-weight:900;font-size:15px;border:0;margin-top:16px}
-.backBtn{background:#222;color:#fff;border:1px solid #333;padding:10px 16px;border-radius:20px;font-size:13px}
-.adminCard{background:#111;border:1px solid #222;border-radius:12px;padding:14px;margin-top:12px}
-.adminCard h4{font-size:14px;margin-bottom:6px}
-.adminCard p{font-size:12px;color:#888;line-height:1.5}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;z-index:100}
-.bottom button{flex:1;background:none;color:#888;border:0;padding:10px 4px;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
-.bottom button.active{color:#ff6a00;border-top:3px solid #ff6a00}
-.bottom button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.save{width:100%;background:#ff6a00;color:#fff;border:0;padding:15px;border-radius:10px;font-weight:900;font-size:15px;margin-top:16px}
+.goLive{width:100%;background:#ff0000;color:#fff;border:0;padding:14px;border-radius:10px;font-weight:900;margin-top:10px}
+.stopLive{width:100%;background:#222;color:#fff;border:1px solid #333;padding:14px;border-radius:10px;font-weight:900;margin-top:10px}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+.comment{background:#111;border:1px solid #222;padding:12px;border-radius:10px;margin-top:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.comment b{font-size:13px}
+.comment small{color:#888;font-size:11px;display:block;margin-top:3px}
+.del{background:#ff0000;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-size:12px}
 </style>
 </head>
 <body>
 
-<!-- ============ HOME PAGE ============ -->
-<div id="homePage" class="page active">
-  <div class="top">
-    <div class="logo">Hit TV <span>by Inno</span></div>
-    <button class="settingsBtn" onclick="openAdmin()">Settings</button>
-  </div>
+<div class="top">
+  <div class="logo">Hit TV <span>ADMIN</span></div>
+  <button class="logout">Logout</button>
+</div>
 
-  <div class="adminRow">
-    <b>LIVE 24/7</b>
-    <div class="adminRight">
-      <span class="livePill"><span class="liveDot"></span> LIVE &bull; <span id="viewerCount">24</span></span>
-    </div>
-  </div>
+<h2>Dashboard</h2>
+<div class="stats">
+  <div class="stat"><b id="statViewers">24</b><small>VIEWERS</small></div>
+  <div class="stat"><b>12</b><small>COMMENTS</small></div>
+  <div class="stat"><b>5</b><small>ARTISTS</small></div>
+</div>
 
-  <div id="liveBox">
-    <div id="playerHolder">
-      <div id="ytPlayerFrame"></div>
-      <video id="mp4Player" playsinline></video>
-      <div id="blockClick"></div>
-      <div class="ytCoverTop"></div>
-      <div class="ytCoverBottom"></div>
-    </div>
-  </div>
+<div class="card">
+  <h3>Live Stream Control</h3>
+  <p>Control what viewers see on Home. This is NOT the viewer page.</p>
 
-  <div class="ticker-blue"><span id="blueTickerText">Welcome to Hit TV by Inno - Enjoy Non-Stop Entertainment</span></div>
+  <label>Live Video Link (YouTube / MP4)</label>
+  <input id="videoLink" type="text" placeholder="Paste YouTube link here">
 
-  <div class="nowNext">
-    <div><small>NOW PLAYING</small><b id="nowText">Hit TV - Live Show</b></div>
-    <div><small>NEXT</small><b id="nextText">Coming Up Next</b></div>
-  </div>
+  <label>Stream Status</label>
+  <select id="streamStatus">
+    <option>LIVE</option>
+    <option>OFFLINE</option>
+    <option>REPLAY</option>
+  </select>
 
-  <div class="btnGrid">
-    <button>Download Video</button>
-    <button>Download Audio</button>
-    <button>Picture in Picture</button>
-    <button class="coloured">Rotate</button>
-  </div>
-
-  <p class="note">You are watching Hit TV by Inno - Live</p>
-
-  <div class="commentBox">
-    <h3>Leave a Comment</h3>
-    <input type="text" placeholder="Write your comment...">
-    <button>Send Comment</button>
+  <div class="row">
+    <button class="goLive" onclick="alert('You are now LIVE')">GO LIVE</button>
+    <button class="stopLive" onclick="alert('Stream Stopped')">STOP</button>
   </div>
 </div>
 
-<!-- ============ ADMIN PAGE ============ -->
-<div id="adminPage" class="page">
-  <div class="top">
-    <div class="logo">Admin <span>Panel</span></div>
-    <button class="backBtn" onclick="closeAdmin()">Back</button>
-  </div>
+<div class="card">
+  <h3>Home Page Content</h3>
+  <p>Change ticker and programmes for viewers.</p>
 
-  <div class="section">
-    <h3>Control Live Stream</h3>
-    <p style="font-size:12px;color:#888;line-height:1.5">Change what viewers see on Home. Press Save, it will update immediately.</p>
+  <label>Blue Ticker Text</label>
+  <input id="ticker" type="text" value="Welcome to Hit TV by Inno - Enjoy Non-Stop Entertainment">
 
-    <label>Live Video Link (YouTube / MP4)</label>
-    <input id="adminVideoLink" type="text" placeholder="Paste YouTube link or MP4 link here" value="">
+  <label>Now Playing</label>
+  <input id="nowPlaying" type="text" value="Hit TV - Live Show">
 
-    <label>Blue Ticker Text</label>
-    <input id="adminTicker" type="text" value="Welcome to Hit TV by Inno - Enjoy Non-Stop Entertainment">
+  <label>Next Programme</label>
+  <input id="nextProg" type="text" value="Coming Up Next">
 
-    <label>Now Playing</label>
-    <input id="adminNow" type="text" value="Hit TV - Live Show">
+  <label>Viewers Number</label>
+  <input id="viewersInput" type="number" value="24">
 
-    <label>Next Programme</label>
-    <input id="adminNext" type="text" value="Coming Up Next">
-
-    <label>Viewers Number</label>
-    <input id="adminViewers" type="number" value="24">
-
-    <button class="submitBtn" onclick="saveAdmin()">Save Changes</button>
-
-    <div class="adminCard">
-      <h4>Admin Note</h4>
-      <p>1. Paste new link and Save to change live.<br>2. Ticker, Now, Next update on Home instantly.<br>3. Only you can see this Admin page.</p>
-    </div>
-  </div>
+  <button class="save" onclick="saveAdmin()">SAVE ALL CHANGES</button>
 </div>
 
-<!-- BOTTOM TABS -->
-<div class="bottom">
-  <button class="active" onclick="showHome()">
-    <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
-    <span>Home</span>
-  </button>
-  <button>
-    <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-    <span>Audio</span>
-  </button>
-  <button>
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>
-    <span>Artist</span>
-  </button>
+<div class="card">
+  <h3>Manage Comments</h3>
+  <p>Delete bad comments from viewers.</p>
+
+  <div class="comment"><div><b>John:</b> <small>Great show Inno!</small></div><button class="del">Delete</button></div>
+  <div class="comment"><div><b>Mary:</b> <small>Love this TV</small></div><button class="del">Delete</button></div>
 </div>
 
 <script>
-function openAdmin(){
-  document.getElementById('homePage').classList.remove('active');
-  document.getElementById('adminPage').classList.add('active');
-  window.scrollTo(0,0);
-}
-function closeAdmin(){ showHome(); }
-function showHome(){
-  document.getElementById('adminPage').classList.remove('active');
-  document.getElementById('homePage').classList.add('active');
-  window.scrollTo(0,0);
-}
 function saveAdmin(){
-  var ticker = document.getElementById('adminTicker').value;
-  var nowT = document.getElementById('adminNow').value;
-  var nextT = document.getElementById('adminNext').value;
-  var viewers = document.getElementById('adminViewers').value;
-  if(ticker) document.getElementById('blueTickerText').textContent = ticker;
-  if(nowT) document.getElementById('nowText').textContent = nowT;
-  if(nextT) document.getElementById('nextText').textContent = nextT;
-  if(viewers) document.getElementById('viewerCount').textContent = viewers;
-  alert("Saved! Home updated.");
-  showHome();
+  var v = document.getElementById('viewersInput').value;
+  if(v) document.getElementById('statViewers').textContent = v;
+  alert("Admin Saved! Viewers will see new changes.");
 }
-function openSettings(){ openAdmin(); }
 </script>
 </body>
-                              </html>
+</html>

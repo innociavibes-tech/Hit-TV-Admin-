@@ -3,77 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hit TV - Admin</title>
+<title>Hit TV Admin</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}body{background:#0f0f0f;color:#fff;font-family:Arial;padding:16px}
-.top{display:flex;justify-content:space-between;padding:6px 0 16px;border-bottom:1px solid #222}.logo{font-size:22px;font-weight:900}.logo span{color:#ff6a00}
-.card{background:#1a1a1a;border:1px solid #222;border-radius:12px;padding:16px;margin-top:14px}
-label{font-size:12px;color:#aaa;display:block;margin:14px 0 4px}input{width:100%;background:#111;color:#fff;border:1px solid #333;padding:13px;border-radius:10px}
-.save{width:100%;background:#ff6a00;color:#fff;border:0;padding:15px;border-radius:10px;font-weight:900;margin-top:16px}
-.goLive{width:100%;background:#ff0000;color:#fff;border:0;padding:14px;border-radius:10px;font-weight:900;margin-top:10px}
-.comment{background:#111;border:1px solid #222;padding:12px;border-radius:10px;margin-top:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.del{background:#ff0000;color:#fff;border:0;padding:8px 12px;border-radius:8px}
-.status{font-size:12px;color:#0f0;margin-top:10px;text-align:center}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#fff;font-family:Arial;padding:16px;padding-bottom:40px}
+h1{font-size:22px}h1 span{color:#2b3cff}
+.card{background:#111;border:1px solid #222;border-radius:12px;padding:14px;margin-top:12px}
+.card h3{margin-bottom:10px;font-size:15px}
+input,select{width:100%;background:#1e1e1e;color:#fff;border:0;padding:13px;border-radius:10px;margin-bottom:10px}
+button{width:100%;background:#007bff;color:#fff;border:0;padding:13px;border-radius:10px;font-weight:900;margin-bottom:8px}
+button.green{background:#00a651}button.orange{background:#ff6a00}button.red{background:#ff0000}
+.songRow{background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px}
+.songRow small{color:#aaa}
+.delBtn{background:#ff0000;padding:8px;margin-top:6px}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">Hit TV <span>ADMIN</span></div><span>Only You</span></div>
-<div class="card">
-<label>Live Video Link (YouTube / MP4)</label>
-<input id="videoLink" placeholder="Paste YouTube link here">
-<button class="goLive" onclick="saveAdmin()">GO LIVE - UPDATE VIDEO</button>
+<h1>Hit TV <span>Admin</span></h1>
+<p style="color:#888;font-size:12px">Your old controls stay here - put them back as before</p>
+
+<!-- YOUR OLD CONTROLS - KEEP THEM HERE -->
+<div class="card"><h3>Live Video Link (Old - Still Works)</h3><input id="videoLink" placeholder="YouTube or MP4 link"><button class="green" onclick="saveSingle()">Set Single Live Video</button></div>
+<div class="card"><h3>Ticker</h3><input id="ticker" placeholder="Ticker text"><button onclick="saveTicker()">Save Ticker</button></div>
+<div class="card"><h3>Now / Next</h3><input id="nowPlaying" placeholder="Now Playing"><input id="nextProg" placeholder="Next"><button onclick="saveNowNext()">Save Now / Next</button></div>
+<div class="card"><h3>Viewers</h3><input id="viewers" type="number" placeholder="e.g. 24"><button onclick="saveViewers()">Save Viewers</button></div>
+
+<!-- NEW - LINE-UP LOOP FOREVER -->
+<div class="card"><h3>🎵 Line-Up - Loop Forever Non-Stop</h3>
+<p style="font-size:12px;color:#aaa;margin-bottom:10px">Add songs, then press START. They play forever, 2 sec black between songs, even if you are offline.</p>
+<input id="songLink" placeholder="Song link - YouTube or MP4">
+<input id="songName" placeholder="Song name - e.g. Inno - Hit Song">
+<input id="songDuration" type="number" placeholder="Duration in seconds - e.g. 180">
+<button class="orange" onclick="addSong()">+ Add Song To Line-Up</button>
+<div id="lineupList"></div>
+<button class="green" onclick="startLineup()">▶ START LINE-UP LOOP</button>
+<button class="red" onclick="stopLineup()">■ STOP LINE-UP (Back to Single Video)</button>
 </div>
-<div class="card">
-<label>Blue Ticker</label><input id="ticker" value="Welcome to Hit TV by Inno">
-<label>Now Playing</label><input id="nowPlaying" value="Hit TV - Live Show">
-<label>Next Programme</label><input id="nextProg" value="Coming Up Next">
-<label>Viewers</label><input id="viewers" type="number" value="24">
-<button class="save" onclick="saveAdmin()">SAVE ALL TO FIREBASE</button>
-<p class="status" id="statusText"></p>
-</div>
-<div class="card">
-<h3>Private Comments - Only You See This</h3>
-<div id="commentList"><p style="font-size:12px;color:#888;margin-top:10px">No comments yet...</p></div>
-</div>
+
+<div class="card"><h3>Comments (Private)</h3><div id="commentList">Loading...</div></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyBT9bXCGb6WgriW1wodo6IeRKOUQ5jdCes",authDomain:"hit-tv-app-40fb9.firebaseapp.com",databaseURL:"https://hit-tv-app-40fb9-default-rtdb.firebaseio.com",projectId:"hit-tv-app-40fb9",storageBucket:"hit-tv-app-40fb9.firebasestorage.app",messagingSenderId:"740828744097",appId:"1:740828744097:web:49104b3522d02de64ce3e0"};
 firebase.initializeApp(firebaseConfig);const db=firebase.database();
-
-db.ref('hitTV').once('value').then(snap=>{
-  const d=snap.val(); if(!d) return;
+let lineup = [];
+function saveSingle(){ let v=document.getElementById('videoLink').value.trim(); if(v) db.ref('hitTV/videoLink').set(v); }
+function saveTicker(){ db.ref('hitTV/ticker').set(document.getElementById('ticker').value); }
+function saveNowNext(){ db.ref('hitTV/nowPlaying').set(document.getElementById('nowPlaying').value); db.ref('hitTV/nextProg').set(document.getElementById('nextProg').value); }
+function saveViewers(){ db.ref('hitTV/viewers').set(document.getElementById('viewers').value); }
+function renderLineup(){
+  let html=""; lineup.forEach((s,i)=>{ html+='<div class="songRow"><b>'+(i+1)+'. '+(s.name||'Song')+'</b><br><small>'+s.link+' | '+s.duration+' sec</small><button class="delBtn" onclick="removeSong('+i+')">Delete</button></div>'; });
+  document.getElementById('lineupList').innerHTML = html || '<p style="color:#888;font-size:12px">No songs yet</p>';
+}
+function addSong(){
+  let link=document.getElementById('songLink').value.trim();
+  let name=document.getElementById('songName').value.trim()||'Song';
+  let duration=parseInt(document.getElementById('songDuration').value)||180;
+  if(!link){ alert("Put song link"); return; }
+  lineup.push({link:link,name:name,duration:duration});
+  document.getElementById('songLink').value=""; document.getElementById('songName').value=""; document.getElementById('songDuration').value="";
+  renderLineup();
+  // Save draft so it stays even if you refresh
+  db.ref('hitTV/lineup').set(lineup);
+}
+function removeSong(i){ lineup.splice(i,1); renderLineup(); db.ref('hitTV/lineup').set(lineup); }
+function startLineup(){
+  if(!lineup.length){ alert("Add songs first"); return; }
+  // lineupStart = now, viewer calculates position from this time = JOIN IN MIDDLE + LOOP FOREVER
+  db.ref('hitTV/lineup').set(lineup);
+  db.ref('hitTV/lineupStart').set(Date.now());
+  alert("Line-Up Started! It will loop forever.");
+}
+function stopLineup(){ db.ref('hitTV/lineupStart').remove(); db.ref('hitTV/lineup').remove(); lineup=[]; renderLineup(); alert("Stopped - back to single video"); }
+db.ref('hitTV').on('value', snap=>{
+  let d=snap.val()||{};
+  if(d.lineup){ lineup=d.lineup; renderLineup(); }
   if(d.videoLink) document.getElementById('videoLink').value=d.videoLink;
   if(d.ticker) document.getElementById('ticker').value=d.ticker;
   if(d.nowPlaying) document.getElementById('nowPlaying').value=d.nowPlaying;
   if(d.nextProg) document.getElementById('nextProg').value=d.nextProg;
   if(d.viewers) document.getElementById('viewers').value=d.viewers;
 });
-function saveAdmin(){
-  db.ref('hitTV').set({
-    videoLink: document.getElementById('videoLink').value,
-    ticker: document.getElementById('ticker').value,
-    nowPlaying: document.getElementById('nowPlaying').value,
-    nextProg: document.getElementById('nextProg').value,
-    viewers: document.getElementById('viewers').value
-  }).then(()=>{ document.getElementById('statusText').textContent = "Saved! Viewer phone will update now."; });
-}
-// SHOW COMMENTS IN ADMIN ONLY
 db.ref('comments').on('value', snap=>{
-  const list=document.getElementById('commentList');
-  const data=snap.val();
-  if(!data){ list.innerHTML='<p style="font-size:12px;color:#888;margin-top:10px">No comments yet...</p>'; return; }
-  list.innerHTML="";
-  Object.keys(data).reverse().forEach(key=>{
-    const c=data[key];
-    const div=document.createElement('div');
-    div.className='comment';
-    div.innerHTML='<div><b>'+c.text+'</b></div><button class="del" onclick="deleteComment(\''+key+'\')">Delete</button>';
-    list.appendChild(div);
-  });
+  let c=snap.val(); let html="";
+  if(c){ Object.keys(c).reverse().forEach(k=>{ html+='<div class="songRow">'+c[k].text+'</div>'; }); }
+  document.getElementById('commentList').innerHTML = html || 'No comments yet';
 });
-function deleteComment(key){ db.ref('comments/'+key).remove(); }
+renderLineup();
 </script>
 </body>
 </html>

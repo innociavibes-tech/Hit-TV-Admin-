@@ -3,102 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hit TV - Admin Panel</title>
+<title>Hit TV - Admin</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#0f0f0f;color:#fff;font-family:Arial,sans-serif;padding:16px;padding-bottom:40px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 16px;border-bottom:1px solid #222}
-.logo{font-size:22px;font-weight:900}
-.logo span{color:#ff6a00}
-.logout{background:#222;color:#fff;border:1px solid #333;padding:9px 16px;border-radius:20px}
-h2{font-size:18px;margin:18px 0 10px}
-.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.stat{background:#1a1a1a;border:1px solid #222;border-radius:12px;padding:14px;text-align:center}
-.stat b{font-size:22px;display:block;color:#ff6a00}
-.stat small{font-size:11px;color:#888}
+*{margin:0;padding:0;box-sizing:border-box}body{background:#0f0f0f;color:#fff;font-family:Arial;padding:16px}
+.top{display:flex;justify-content:space-between;padding:6px 0 16px;border-bottom:1px solid #222}.logo{font-size:22px;font-weight:900}.logo span{color:#ff6a00}
 .card{background:#1a1a1a;border:1px solid #222;border-radius:12px;padding:16px;margin-top:14px}
-.card h3{font-size:15px;margin-bottom:4px}
-.card p{font-size:12px;color:#888;margin-bottom:12px;line-height:1.5}
-label{font-size:12px;color:#aaa;font-weight:700;display:block;margin:14px 0 4px}
-input,select,textarea{width:100%;background:#111;color:#fff;border:1px solid #333;padding:13px;border-radius:10px;font-size:14px}
-textarea{min-height:70px}
-.save{width:100%;background:#ff6a00;color:#fff;border:0;padding:15px;border-radius:10px;font-weight:900;font-size:15px;margin-top:16px}
+label{font-size:12px;color:#aaa;display:block;margin:14px 0 4px}input{width:100%;background:#111;color:#fff;border:1px solid #333;padding:13px;border-radius:10px}
+.save{width:100%;background:#ff6a00;color:#fff;border:0;padding:15px;border-radius:10px;font-weight:900;margin-top:16px}
 .goLive{width:100%;background:#ff0000;color:#fff;border:0;padding:14px;border-radius:10px;font-weight:900;margin-top:10px}
-.stopLive{width:100%;background:#222;color:#fff;border:1px solid #333;padding:14px;border-radius:10px;font-weight:900;margin-top:10px}
-.row{display:flex;gap:10px}
-.row button{flex:1}
-.comment{background:#111;border:1px solid #222;padding:12px;border-radius:10px;margin-top:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.comment b{font-size:13px}
-.comment small{color:#888;font-size:11px;display:block;margin-top:3px}
-.del{background:#ff0000;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-size:12px}
+.status{font-size:12px;color:#0f0;margin-top:10px;text-align:center}
 </style>
 </head>
 <body>
+<div class="top"><div class="logo">Hit TV <span>ADMIN</span></div><span>Only You</span></div>
 
-<div class="top">
-  <div class="logo">Hit TV <span>ADMIN</span></div>
-  <button class="logout">Logout</button>
-</div>
-
-<h2>Dashboard</h2>
-<div class="stats">
-  <div class="stat"><b id="statViewers">24</b><small>VIEWERS</small></div>
-  <div class="stat"><b>12</b><small>COMMENTS</small></div>
-  <div class="stat"><b>5</b><small>ARTISTS</small></div>
+<div class="card">
+<label>Live Video Link (YouTube / MP4)</label>
+<input id="videoLink" placeholder="Paste YouTube link here - e.g. https://youtube.com/watch?v=...">
+<button class="goLive" onclick="saveAdmin()">GO LIVE - UPDATE VIDEO</button>
+<p style="font-size:11px;color:#888;margin-top:8px">Paste any YouTube Live link or MP4 link. Viewer will see it instantly.</p>
 </div>
 
 <div class="card">
-  <h3>Live Stream Control</h3>
-  <p>Control what viewers see on Home. This is NOT the viewer page.</p>
-
-  <label>Live Video Link (YouTube / MP4)</label>
-  <input id="videoLink" type="text" placeholder="Paste YouTube link here">
-
-  <label>Stream Status</label>
-  <select id="streamStatus">
-    <option>LIVE</option>
-    <option>OFFLINE</option>
-    <option>REPLAY</option>
-  </select>
-
-  <div class="row">
-    <button class="goLive" onclick="alert('You are now LIVE')">GO LIVE</button>
-    <button class="stopLive" onclick="alert('Stream Stopped')">STOP</button>
-  </div>
+<label>Blue Ticker</label><input id="ticker" value="Welcome to Hit TV by Inno">
+<label>Now Playing</label><input id="nowPlaying" value="Hit TV - Live Show">
+<label>Next Programme</label><input id="nextProg" value="Coming Up Next">
+<label>Viewers</label><input id="viewers" type="number" value="24">
+<button class="save" onclick="saveAdmin()">SAVE ALL TO FIREBASE</button>
+<p class="status" id="statusText"></p>
 </div>
 
-<div class="card">
-  <h3>Home Page Content</h3>
-  <p>Change ticker and programmes for viewers.</p>
-
-  <label>Blue Ticker Text</label>
-  <input id="ticker" type="text" value="Welcome to Hit TV by Inno - Enjoy Non-Stop Entertainment">
-
-  <label>Now Playing</label>
-  <input id="nowPlaying" type="text" value="Hit TV - Live Show">
-
-  <label>Next Programme</label>
-  <input id="nextProg" type="text" value="Coming Up Next">
-
-  <label>Viewers Number</label>
-  <input id="viewersInput" type="number" value="24">
-
-  <button class="save" onclick="saveAdmin()">SAVE ALL CHANGES</button>
-</div>
-
-<div class="card">
-  <h3>Manage Comments</h3>
-  <p>Delete bad comments from viewers.</p>
-
-  <div class="comment"><div><b>John:</b> <small>Great show Inno!</small></div><button class="del">Delete</button></div>
-  <div class="comment"><div><b>Mary:</b> <small>Love this TV</small></div><button class="del">Delete</button></div>
-</div>
-
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
+const firebaseConfig={apiKey:"AIzaSyBT9bXCGb6WgriW1wodo6IeRKOUQ5jdCes",authDomain:"hit-tv-app-40fb9.firebaseapp.com",databaseURL:"https://hit-tv-app-40fb9-default-rtdb.firebaseio.com",projectId:"hit-tv-app-40fb9",storageBucket:"hit-tv-app-40fb9.firebasestorage.app",messagingSenderId:"740828744097",appId:"1:740828744097:web:49104b3522d02de64ce3e0"};
+firebase.initializeApp(firebaseConfig);const db=firebase.database();
+
+// Load current values when Admin opens
+db.ref('hitTV').once('value').then(snap=>{
+  const d=snap.val(); if(!d) return;
+  if(d.videoLink) document.getElementById('videoLink').value=d.videoLink;
+  if(d.ticker) document.getElementById('ticker').value=d.ticker;
+  if(d.nowPlaying) document.getElementById('nowPlaying').value=d.nowPlaying;
+  if(d.nextProg) document.getElementById('nextProg').value=d.nextProg;
+  if(d.viewers) document.getElementById('viewers').value=d.viewers;
+});
+
 function saveAdmin(){
-  var v = document.getElementById('viewersInput').value;
-  if(v) document.getElementById('statViewers').textContent = v;
-  alert("Admin Saved! Viewers will see new changes.");
+  db.ref('hitTV').set({
+    videoLink: document.getElementById('videoLink').value,
+    ticker: document.getElementById('ticker').value,
+    nowPlaying: document.getElementById('nowPlaying').value,
+    nextProg: document.getElementById('nextProg').value,
+    viewers: document.getElementById('viewers').value
+  }).then(()=>{ document.getElementById('statusText').textContent = "Saved! Viewer phone will update now."; });
 }
 </script>
 </body>

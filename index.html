@@ -11,19 +11,18 @@
 label{font-size:12px;color:#aaa;display:block;margin:14px 0 4px}input{width:100%;background:#111;color:#fff;border:1px solid #333;padding:13px;border-radius:10px}
 .save{width:100%;background:#ff6a00;color:#fff;border:0;padding:15px;border-radius:10px;font-weight:900;margin-top:16px}
 .goLive{width:100%;background:#ff0000;color:#fff;border:0;padding:14px;border-radius:10px;font-weight:900;margin-top:10px}
+.comment{background:#111;border:1px solid #222;padding:12px;border-radius:10px;margin-top:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.del{background:#ff0000;color:#fff;border:0;padding:8px 12px;border-radius:8px}
 .status{font-size:12px;color:#0f0;margin-top:10px;text-align:center}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo">Hit TV <span>ADMIN</span></div><span>Only You</span></div>
-
 <div class="card">
 <label>Live Video Link (YouTube / MP4)</label>
-<input id="videoLink" placeholder="Paste YouTube link here - e.g. https://youtube.com/watch?v=...">
+<input id="videoLink" placeholder="Paste YouTube link here">
 <button class="goLive" onclick="saveAdmin()">GO LIVE - UPDATE VIDEO</button>
-<p style="font-size:11px;color:#888;margin-top:8px">Paste any YouTube Live link or MP4 link. Viewer will see it instantly.</p>
 </div>
-
 <div class="card">
 <label>Blue Ticker</label><input id="ticker" value="Welcome to Hit TV by Inno">
 <label>Now Playing</label><input id="nowPlaying" value="Hit TV - Live Show">
@@ -32,6 +31,10 @@ label{font-size:12px;color:#aaa;display:block;margin:14px 0 4px}input{width:100%
 <button class="save" onclick="saveAdmin()">SAVE ALL TO FIREBASE</button>
 <p class="status" id="statusText"></p>
 </div>
+<div class="card">
+<h3>Private Comments - Only You See This</h3>
+<div id="commentList"><p style="font-size:12px;color:#888;margin-top:10px">No comments yet...</p></div>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -39,7 +42,6 @@ label{font-size:12px;color:#aaa;display:block;margin:14px 0 4px}input{width:100%
 const firebaseConfig={apiKey:"AIzaSyBT9bXCGb6WgriW1wodo6IeRKOUQ5jdCes",authDomain:"hit-tv-app-40fb9.firebaseapp.com",databaseURL:"https://hit-tv-app-40fb9-default-rtdb.firebaseio.com",projectId:"hit-tv-app-40fb9",storageBucket:"hit-tv-app-40fb9.firebasestorage.app",messagingSenderId:"740828744097",appId:"1:740828744097:web:49104b3522d02de64ce3e0"};
 firebase.initializeApp(firebaseConfig);const db=firebase.database();
 
-// Load current values when Admin opens
 db.ref('hitTV').once('value').then(snap=>{
   const d=snap.val(); if(!d) return;
   if(d.videoLink) document.getElementById('videoLink').value=d.videoLink;
@@ -48,7 +50,6 @@ db.ref('hitTV').once('value').then(snap=>{
   if(d.nextProg) document.getElementById('nextProg').value=d.nextProg;
   if(d.viewers) document.getElementById('viewers').value=d.viewers;
 });
-
 function saveAdmin(){
   db.ref('hitTV').set({
     videoLink: document.getElementById('videoLink').value,
@@ -58,6 +59,21 @@ function saveAdmin(){
     viewers: document.getElementById('viewers').value
   }).then(()=>{ document.getElementById('statusText').textContent = "Saved! Viewer phone will update now."; });
 }
+// SHOW COMMENTS IN ADMIN ONLY
+db.ref('comments').on('value', snap=>{
+  const list=document.getElementById('commentList');
+  const data=snap.val();
+  if(!data){ list.innerHTML='<p style="font-size:12px;color:#888;margin-top:10px">No comments yet...</p>'; return; }
+  list.innerHTML="";
+  Object.keys(data).reverse().forEach(key=>{
+    const c=data[key];
+    const div=document.createElement('div');
+    div.className='comment';
+    div.innerHTML='<div><b>'+c.text+'</b></div><button class="del" onclick="deleteComment(\''+key+'\')">Delete</button>';
+    list.appendChild(div);
+  });
+});
+function deleteComment(key){ db.ref('comments/'+key).remove(); }
 </script>
 </body>
 </html>

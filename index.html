@@ -6,121 +6,82 @@
 <title>Hit TV Admin</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#0a0a0f;color:#fff;font-family:Arial;padding:16px;padding-bottom:40px}
+body{background:#0a0a0f;color:#fff;font-family:Arial;padding:16px;padding-bottom:90px}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 14px}
 .logo{font-size:24px;font-weight:900}.logo span{color:#2b3cff}
 .status{display:flex;align-items:center;gap:6px;background:#111;border:1px solid #2a2a35;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:800}
 .dot{width:9px;height:9px;border-radius:50%;background:#00e676;box-shadow:0 0 8px #00e676}
 .card{background:#121218;border:1px solid #24242f;border-radius:16px;padding:16px;margin-top:12px}
 .card h3{margin-bottom:4px;font-size:16px}.card p.sub{color:#9a9aad;font-size:12px;margin-bottom:12px}
-input,select{width:100%;background:#1e1e28;color:#fff;border:1px solid #333;padding:14px;border-radius:12px;margin-bottom:10px}
+input{width:100%;background:#1e1e28;color:#fff;border:1px solid #333;padding:14px;border-radius:12px;margin-bottom:10px}
 button{width:100%;color:#fff;border:0;padding:14px;border-radius:12px;font-weight:900;margin-bottom:8px;cursor:pointer;font-size:14px}
 button.green{background:linear-gradient(135deg,#00c853,#00a651)}button.orange{background:linear-gradient(135deg,#ff8a00,#ff6a00)}button.red{background:linear-gradient(135deg,#ff3b30,#c62828)}button.blue{background:linear-gradient(135deg,#2b3cff,#007bff)}button.ghost{background:#1e1e28;border:1px solid #333}button.purple{background:linear-gradient(135deg,#7b2bff,#5a00e0)}
 .songRow{background:#1a1a22;border:1px solid #2a2a35;border-radius:12px;padding:12px;margin-bottom:8px;font-size:13px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .songRow small{color:#9a9aad}
 .delBtn{background:#2a1212!important;border:1px solid #ff3b30!important;color:#ff6b6b!important;padding:8px 12px!important;width:auto!important;margin:0!important;font-size:12px}
 .badge{display:inline-block;background:#1e2b1e;border:1px solid #00a651;color:#7dffb0;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:800;margin-bottom:10px}
+.page{display:none}.page.active{display:block}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;z-index:100}
+.bottom button{flex:1;background:none;color:#888;border:0;padding:12px 4px;font-size:12px;font-weight:800;border-radius:0;margin:0}
+.bottom button.active{color:#ff6a00;border-top:3px solid #ff6a00}
 </style>
 </head>
 <body>
 <div class="topbar"><div class="logo">Hit TV <span>Admin</span></div><div class="status"><span class="dot"></span><span id="modeLabel">LINE-UP</span></div></div>
-<p style="color:#888;font-size:12px">Line-up + Programs are always saved.</p>
 
-<div class="card"><h3>📺 Single Live Video</h3><p class="sub">When its time finishes, it goes back to Line-up automatically.</p>
-<input id="videoLink" placeholder="YouTube or MP4 link">
-<input id="singleDuration" type="number" placeholder="How long? In seconds - e.g. 600">
-<button class="green" onclick="saveSingle()">▶ GO LIVE - Single Video</button>
-<button class="ghost" onclick="backToLineup()">↩ Back To Line-up</button></div>
+<!-- MAIN TAB -->
+<div id="page-main" class="page active">
+<div class="card"><h3>📅 Set Program - Plays Every Day</h3><p class="sub">At that time it FORCES Line-up to pause, plays, then +2 sec black, back to Line-up. Stays saved.</p><span class="badge" id="progCount">0 programs saved</span>
+<input id="progName" placeholder="Program name - e.g. Evening News"><input id="progLink" placeholder="Program link - YouTube or MP4"><input id="progTime" type="time" value="14:00"><input id="progDuration" type="number" placeholder="Duration in seconds - e.g. 600"><button class="purple" onclick="addProgram()">+ Add Program</button><div id="progList"></div></div>
+
+<div class="card"><h3>📺 Single Live Video</h3><p class="sub">When time finishes, goes back to Line-up automatically.</p><input id="videoLink" placeholder="YouTube or MP4 link"><input id="singleDuration" type="number" placeholder="How long? In seconds - e.g. 600"><button class="green" onclick="saveSingle()">▶ GO LIVE - Single Video</button><button class="ghost" onclick="backToLineup()">↩ Back To Line-up</button></div>
+
+<div class="card"><h3>🎵 Line-Up - Loop Forever</h3><p class="sub">Songs stay saved even if you go to Single or Program.</p><span class="badge" id="lineupCount">0 songs saved</span>
+<input id="songLink" placeholder="Song link - YouTube or MP4"><input id="songName" placeholder="Song name"><input id="songDuration" type="number" placeholder="Duration in seconds - e.g. 180"><button class="orange" onclick="addSong()">+ Add Song To Line-Up</button><div id="lineupList"></div><button class="green" onclick="startLineup()">▶ START LINE-UP LOOP</button><button class="red" onclick="stopLineup()">■ PAUSE LINE-UP (Songs STAY SAVED)</button></div>
+</div>
+
+<!-- OTHERS TAB -->
+<div id="page-others" class="page">
 <div class="card"><h3>💬 Ticker</h3><input id="ticker" placeholder="Ticker text"><button class="blue" onclick="saveTicker()">Save Ticker</button></div>
+<div class="card"><h3>👀 See All Viewers</h3><p class="sub">Set number viewers see. Viewer count shows on Viewer app.</p><input id="viewers" type="number" placeholder="e.g. 24"><button class="blue" onclick="saveViewers()">Save Viewers</button><p style="color:#888;font-size:12px">Current viewers: <b id="viewersShow" style="color:#fff">-</b></p></div>
 <div class="card"><h3>🎙️ Now / Next</h3><input id="nowPlaying" placeholder="Now Playing"><input id="nextProg" placeholder="Next"><button class="blue" onclick="saveNowNext()">Save Now / Next</button></div>
-<div class="card"><h3>👀 Viewers</h3><input id="viewers" type="number" placeholder="e.g. 24"><button class="blue" onclick="saveViewers()">Save Viewers</button></div>
+<div class="card"><h3>🎵 Audio Streams - Upload For Viewers</h3><p class="sub">Viewers see these in Audio tab, with Download button.</p><input id="audioName" placeholder="Audio name - e.g. Inno - New Song"><input id="audioLink" placeholder="Audio MP4 / MP3 link"><button class="orange" onclick="addAudio()">+ Add Audio</button><div id="audioListAdmin"></div></div>
+<div class="card"><h3>🎤 Artist Submissions</h3><p class="sub">Artists who submitted from Artist Console.</p><div id="artistList">No submissions yet</div></div>
+<div class="card"><h3>💬 Comments (Private)</h3><div id="commentList">Loading...</div></div>
+<div class="card"><h3>📩 Feedbacks</h3><div id="feedbackList">No feedback yet</div></div>
+</div>
 
-<div class="card"><h3>🎵 Line-Up - Loop Forever</h3><p class="sub">Songs stay saved even if you go to Single Live or Program.</p>
-<span class="badge" id="lineupCount">0 songs saved</span>
-<input id="songLink" placeholder="Song link - YouTube or MP4">
-<input id="songName" placeholder="Song name">
-<input id="songDuration" type="number" placeholder="Duration in seconds - e.g. 180">
-<button class="orange" onclick="addSong()">+ Add Song To Line-Up</button>
-<div id="lineupList"></div>
-<button class="green" onclick="startLineup()">▶ START LINE-UP LOOP</button>
-<button class="red" onclick="stopLineup()">■ PAUSE LINE-UP (Songs STAY SAVED)</button></div>
-
-<!-- NEW - SET PROGRAM -->
-<div class="card"><h3>📅 Set Program - Plays Every Day At That Time</h3><p class="sub">Example: News at 14:00 for 600 sec. At 14:00 it FORCES Line-up to pause, Program plays, after it finishes + 2 sec black, Line-up returns. Tomorrow 14:00 it plays again. Program stays saved.</p>
-<span class="badge" id="progCount">0 programs saved</span>
-<input id="progName" placeholder="Program name - e.g. Evening News">
-<input id="progLink" placeholder="Program link - YouTube or MP4">
-<input id="progTime" type="time" value="14:00">
-<input id="progDuration" type="number" placeholder="Duration in seconds - e.g. 600">
-<button class="purple" onclick="addProgram()">+ Add Program</button>
-<div id="progList"></div></div>
-
-<div class="card"><h3>Comments (Private)</h3><div id="commentList">Loading...</div></div>
+<div class="bottom"><button id="tab-main" class="active" onclick="showTab('main')">🏠 Main</button><button id="tab-others" onclick="showTab('others')">📂 Others</button></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyBT9bXCGb6WgriW1wodo6IeRKOUQ5jdCes",authDomain:"hit-tv-app-40fb9.firebaseapp.com",databaseURL:"https://hit-tv-app-40fb9-default-rtdb.firebaseio.com",projectId:"hit-tv-app-40fb9",storageBucket:"hit-tv-app-40fb9.firebasestorage.app",messagingSenderId:"740828744097",appId:"1:740828744097:web:49104b3522d02de64ce3e0"};
 firebase.initializeApp(firebaseConfig);const db=firebase.database();
-let lineup=[]; let programs=[];
+let lineup=[]; let programs=[]; let audios=[];
 function toArr(l){ if(!l) return []; if(Array.isArray(l)) return l; return Object.keys(l).sort((a,b)=>a-b).map(k=>l[k]); }
+function showTab(n){ document.getElementById('page-main').classList.toggle('active',n==='main'); document.getElementById('page-others').classList.toggle('active',n==='others'); document.getElementById('tab-main').classList.toggle('active',n==='main'); document.getElementById('tab-others').classList.toggle('active',n==='others'); }
 function saveTicker(){ db.ref('hitTV/ticker').set(document.getElementById('ticker').value); alert("Ticker saved"); }
 function saveNowNext(){ db.ref('hitTV/nowPlaying').set(document.getElementById('nowPlaying').value); db.ref('hitTV/nextProg').set(document.getElementById('nextProg').value); alert("Saved"); }
 function saveViewers(){ db.ref('hitTV/viewers').set(document.getElementById('viewers').value); alert("Saved"); }
-function saveSingle(){
-  let v=document.getElementById('videoLink').value.trim(); if(!v){alert("Put video link first");return;}
-  let dur=parseInt(document.getElementById('singleDuration').value)||0;
-  db.ref('hitTV/videoLink').set(v); db.ref('hitTV/mode').set('single'); db.ref('hitTV/singleStart').set(Date.now());
-  if(dur>0){ db.ref('hitTV/singleUntil').set(Date.now()+dur*1000); } else { db.ref('hitTV/singleUntil').remove(); }
-  alert("✅ LIVE on Single. Line-up still saved.");
-}
+function saveSingle(){ let v=document.getElementById('videoLink').value.trim(); if(!v){alert("Put video link first");return;} let dur=parseInt(document.getElementById('singleDuration').value)||0; db.ref('hitTV/videoLink').set(v); db.ref('hitTV/mode').set('single'); db.ref('hitTV/singleStart').set(Date.now()); if(dur>0){ db.ref('hitTV/singleUntil').set(Date.now()+dur*1000); } else { db.ref('hitTV/singleUntil').remove(); } alert("✅ LIVE on Single. Line-up still saved."); }
 function backToLineup(){ if(!lineup.length){alert("No lineup yet");return;} db.ref('hitTV/mode').set('lineup'); db.ref('hitTV/lineupStart').set(Date.now()); alert("✅ Back to Line-up"); }
-function renderLineup(){
-  document.getElementById('lineupCount').textContent=lineup.length+" songs saved";
-  let html=""; lineup.forEach((s,i)=>{ html+='<div class="songRow"><div><b>'+(i+1)+'. '+(s.name||'Song')+'</b><br><small>'+s.link+' | '+s.duration+' sec</small></div><button class="delBtn" onclick="removeSong('+i+')">Delete</button></div>'; });
-  document.getElementById('lineupList').innerHTML=html||'<p style="color:#888;font-size:12px">No songs yet</p>';
-}
-function addSong(){
-  let link=document.getElementById('songLink').value.trim(); let name=document.getElementById('songName').value.trim()||'Song'; let duration=parseInt(document.getElementById('songDuration').value)||180;
-  if(!link){alert("Put song link");return;} lineup.push({link:link,name:name,duration:duration});
-  document.getElementById('songLink').value=""; document.getElementById('songName').value=""; document.getElementById('songDuration').value="";
-  renderLineup(); db.ref('hitTV/lineup').set(lineup);
-}
+function renderLineup(){ document.getElementById('lineupCount').textContent=lineup.length+" songs saved"; let html=""; lineup.forEach((s,i)=>{ html+='<div class="songRow"><div><b>'+(i+1)+'. '+(s.name||'Song')+'</b><br><small>'+s.link+' | '+s.duration+' sec</small></div><button class="delBtn" onclick="removeSong('+i+')">Delete</button></div>'; }); document.getElementById('lineupList').innerHTML=html||'<p style="color:#888;font-size:12px">No songs yet</p>'; }
+function addSong(){ let link=document.getElementById('songLink').value.trim(); let name=document.getElementById('songName').value.trim()||'Song'; let duration=parseInt(document.getElementById('songDuration').value)||180; if(!link){alert("Put song link");return;} lineup.push({link:link,name:name,duration:duration}); document.getElementById('songLink').value=""; document.getElementById('songName').value=""; document.getElementById('songDuration').value=""; renderLineup(); db.ref('hitTV/lineup').set(lineup); }
 function removeSong(i){ lineup.splice(i,1); renderLineup(); db.ref('hitTV/lineup').set(lineup); }
 function startLineup(){ if(!lineup.length){alert("Add songs first");return;} db.ref('hitTV/lineup').set(lineup); db.ref('hitTV/mode').set('lineup'); db.ref('hitTV/lineupStart').set(Date.now()); db.ref('hitTV/singleUntil').remove(); alert("✅ Line-Up Started!"); }
 function stopLineup(){ db.ref('hitTV/mode').set('single'); db.ref('hitTV/lineupStart').remove(); alert("Paused. Songs STILL SAVED."); }
-
-// PROGRAMS - SAVED FOREVER, REPEAT DAILY
-function renderPrograms(){
-  document.getElementById('progCount').textContent=programs.length+" programs saved";
-  let html=""; programs.forEach((p,i)=>{ html+='<div class="songRow"><div><b>📅 '+p.time+' - '+(p.name||'Program')+'</b><br><small>'+p.link+' | '+p.duration+' sec | Every Day</small></div><button class="delBtn" onclick="removeProgram('+i+')">Delete</button></div>'; });
-  document.getElementById('progList').innerHTML=html||'<p style="color:#888;font-size:12px">No programs yet</p>';
-}
-function addProgram(){
-  let name=document.getElementById('progName').value.trim()||'Program';
-  let link=document.getElementById('progLink').value.trim();
-  let time=document.getElementById('progTime').value;
-  let duration=parseInt(document.getElementById('progDuration').value)||600;
-  if(!link){alert("Put program link");return;} if(!time){alert("Pick time");return;}
-  programs.push({name:name,link:link,time:time,duration:duration});
-  document.getElementById('progName').value=""; document.getElementById('progLink').value=""; document.getElementById('progDuration').value="";
-  renderPrograms(); db.ref('hitTV/programs').set(programs); alert("✅ Program saved! It will play every day at "+time);
-}
+function renderPrograms(){ document.getElementById('progCount').textContent=programs.length+" programs saved"; let html=""; programs.forEach((p,i)=>{ html+='<div class="songRow"><div><b>📅 '+p.time+' - '+(p.name||'Program')+'</b><br><small>'+p.link+' | '+p.duration+' sec | Every Day</small></div><button class="delBtn" onclick="removeProgram('+i+')">Delete</button></div>'; }); document.getElementById('progList').innerHTML=html||'<p style="color:#888;font-size:12px">No programs yet</p>'; }
+function addProgram(){ let name=document.getElementById('progName').value.trim()||'Program'; let link=document.getElementById('progLink').value.trim(); let time=document.getElementById('progTime').value; let duration=parseInt(document.getElementById('progDuration').value)||600; if(!link){alert("Put program link");return;} if(!time){alert("Pick time");return;} programs.push({name:name,link:link,time:time,duration:duration}); document.getElementById('progName').value=""; document.getElementById('progLink').value=""; document.getElementById('progDuration').value=""; renderPrograms(); db.ref('hitTV/programs').set(programs); alert("✅ Program saved! Plays every day at "+time); }
 function removeProgram(i){ programs.splice(i,1); renderPrograms(); db.ref('hitTV/programs').set(programs); }
-
-db.ref('hitTV').on('value', snap=>{
-  let d=snap.val()||{};
-  if(d.lineup){ lineup=toArr(d.lineup); renderLineup(); }
-  if(d.programs){ programs=toArr(d.programs); renderPrograms(); }
-  if(d.mode){ document.getElementById('modeLabel').textContent=d.mode==='single'?'SINGLE LIVE':'LINE-UP LOOP'; }
-  if(d.videoLink) document.getElementById('videoLink').value=d.videoLink;
-  if(d.ticker) document.getElementById('ticker').value=d.ticker;
-  if(d.nowPlaying) document.getElementById('nowPlaying').value=d.nowPlaying;
-  if(d.nextProg) document.getElementById('nextProg').value=d.nextProg;
-  if(d.viewers) document.getElementById('viewers').value=d.viewers;
-});
+function renderAudios(){ let html=""; audios.forEach((a,i)=>{ html+='<div class="songRow"><div><b>🎵 '+(a.name||'Audio')+'</b><br><small>'+a.link+'</small></div><button class="delBtn" onclick="removeAudio('+i+')">Delete</button></div>'; }); document.getElementById('audioListAdmin').innerHTML=html||'<p style="color:#888;font-size:12px">No audios yet</p>'; }
+function addAudio(){ let name=document.getElementById('audioName').value.trim()||'Audio'; let link=document.getElementById('audioLink').value.trim(); if(!link){alert("Put audio link");return;} audios.push({name:name,link:link}); document.getElementById('audioName').value=""; document.getElementById('audioLink').value=""; renderAudios(); db.ref('hitTV/audios').set(audios); alert("✅ Audio added for Viewers"); }
+function removeAudio(i){ audios.splice(i,1); renderAudios(); db.ref('hitTV/audios').set(audios); }
+db.ref('hitTV').on('value', snap=>{ let d=snap.val()||{}; if(d.lineup){ lineup=toArr(d.lineup); renderLineup(); } if(d.programs){ programs=toArr(d.programs); renderPrograms(); } if(d.audios){ audios=toArr(d.audios); renderAudios(); } if(d.mode){ document.getElementById('modeLabel').textContent=d.mode==='single'?'SINGLE LIVE':'LINE-UP LOOP'; } if(d.videoLink) document.getElementById('videoLink').value=d.videoLink; if(d.ticker) document.getElementById('ticker').value=d.ticker; if(d.nowPlaying) document.getElementById('nowPlaying').value=d.nowPlaying; if(d.nextProg) document.getElementById('nextProg').value=d.nextProg; if(d.viewers){ document.getElementById('viewers').value=d.viewers; document.getElementById('viewersShow').textContent=d.viewers; } });
 db.ref('comments').on('value', snap=>{ let c=snap.val(); let html=""; if(c){ Object.keys(c).reverse().forEach(k=>{ html+='<div class="songRow"><div>'+c[k].text+'</div></div>'; }); } document.getElementById('commentList').innerHTML=html||'No comments yet'; });
-renderLineup(); renderPrograms();
+db.ref('artistSubmissions').on('value', snap=>{ let c=snap.val(); let html=""; if(c){ Object.keys(c).reverse().forEach(k=>{ let a=c[k]; html+='<div class="songRow"><div><b>🎤 '+a.artist+'</b><br><small>'+a.link+'<br>WhatsApp: '+a.whatsapp+'</small></div></div>'; }); } document.getElementById('artistList').innerHTML=html||'No submissions yet'; });
+db.ref('feedbacks').on('value', snap=>{ let c=snap.val(); let html=""; if(c){ Object.keys(c).reverse().forEach(k=>{ html+='<div class="songRow"><div>'+c[k].text+'</div></div>'; }); } document.getElementById('feedbackList').innerHTML=html||'No feedback yet'; });
+renderLineup(); renderPrograms(); renderAudios();
 </script>
 </body>
 </html>

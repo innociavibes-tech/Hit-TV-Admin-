@@ -31,7 +31,6 @@ button.green{background:linear-gradient(135deg,#00c853,#00a651)}button.orange{ba
 <body>
 <div class="topbar"><div class="logo">Hit TV <span>Admin</span></div><div class="status"><span class="dot"></span><span id="modeLabel">LINE-UP</span></div></div>
 
-<!-- MAIN TAB - DO NOT TOUCH - SAME AS YOURS -->
 <div id="page-main" class="page active">
 <div class="card"><h3>📅 Set Program - Plays Every Day</h3><p class="sub">At that time it FORCES Line-up to pause, plays, then +2 sec black, back to Line-up. Stays saved.</p><span class="badge" id="progCount">0 programs saved</span>
 <input id="progName" placeholder="Program name - e.g. Evening News"><input id="progLink" placeholder="Program link - YouTube or MP4"><input id="progTime" type="time" value="14:00"><input id="progDuration" type="number" placeholder="Duration in seconds - e.g. 600"><button class="purple" onclick="addProgram()">+ Add Program</button><div id="progList"></div></div>
@@ -40,41 +39,40 @@ button.green{background:linear-gradient(135deg,#00c853,#00a651)}button.orange{ba
 <input id="songLink" placeholder="Song link - YouTube or MP4"><input id="songName" placeholder="Song name"><input id="songDuration" type="number" placeholder="Duration in seconds - e.g. 180"><button class="orange" onclick="addSong()">+ Add Song To Line-Up</button><div id="lineupList"></div><button class="green" onclick="startLineup()">▶ START LINE-UP LOOP</button><button class="red" onclick="stopLineup()">■ PAUSE LINE-UP (Songs STAY SAVED)</button></div>
 </div>
 
-<!-- OTHERS TAB - ONLY THIS TAB CHANGED -->
 <div id="page-others" class="page">
 <div class="card"><h3>💬 Ticker</h3><input id="ticker" placeholder="Ticker text"><button class="blue" onclick="saveTicker()">Save Ticker</button></div>
-
 <div class="card"><h3>👀 Viewers Online - REAL</h3><p class="sub">Auto count. Viewer opens app = +1. Closes app = after 1 min goes to Last Seen.</p><div class="bigCount"><span id="onlineCount">0</span> <span style="font-size:14px;color:#fff">Watching Now</span></div><p style="color:#888;font-size:12px;margin:6px 0">Total seen: <b id="totalViewers" style="color:#fff">0</b> | Shown on Viewer app: <b id="viewersShow" style="color:#fff">-</b></p><div id="viewerList">No viewers yet - open Viewer app to test</div><button class="ghost" onclick="clearOfflineViewers()">🧹 Clear Offline Viewers</button></div>
-
 <div class="card"><h3>👀 See All Viewers (Manual)</h3><p class="sub">Only if you want to force number viewers see.</p><input id="viewers" type="number" placeholder="e.g. 24"><button class="blue" onclick="saveViewers()">Save Viewers Manually</button></div>
-
 <div class="card"><h3>🎙️ Now / Next</h3><input id="nowPlaying" placeholder="Now Playing"><input id="nextProg" placeholder="Next"><button class="blue" onclick="saveNowNext()">Save Now / Next</button></div>
-
-<div class="card"><h3>🎵 Audio Streams - Upload From Phone</h3><p class="sub">1. Type name 2. Choose MP3 from phone 3. Upload. Viewers see it in Audio tab.</p><input id="audioName" placeholder="Audio name - e.g. Inno - New Song"><input id="audioFile" type="file" accept="audio/*,.mp3,.m4a,.wav"><p id="audioFileName" style="color:#7dffb0;font-size:12px;margin-bottom:8px">No file chosen</p><button class="orange" onclick="addAudioFromPhone()">⬆ Upload MP3 From Phone</button><p style="color:#888;font-size:12px">OR add by link:</p><input id="audioLink" placeholder="Audio MP4 / MP3 link"><button class="blue" onclick="addAudio()">+ Add Audio By Link</button><div id="audioListAdmin"></div></div>
-
+<div class="card"><h3>🎵 Audio Streams - Upload From Phone [FIXED]</h3><p class="sub">1. Type name 2. Choose MP3 from phone 3. Upload. Viewers see it in Audio tab.</p><input id="audioName" placeholder="Audio name - e.g. Inno - New Song"><input id="audioFile" type="file" accept="audio/*,.mp3,.m4a,.wav"><p id="audioFileName" style="color:#7dffb0;font-size:12px;margin-bottom:8px">No file chosen</p><button class="orange" onclick="addAudioFromPhone()">⬆ Upload MP3 From Phone</button><p style="color:#888;font-size:12px">OR add by link:</p><input id="audioLink" placeholder="Audio MP4 / MP3 link"><button class="blue" onclick="addAudio()">+ Add Audio By Link</button><div id="audioListAdmin"></div></div>
 <div class="card"><h3>🎤 Artist Submissions - View Clearly</h3><p class="sub">Tap Open, WhatsApp, Copy, Delete.</p><div id="artistList">No submissions yet</div></div>
 <div class="card"><h3>💬 Comments (Private) - With Delete</h3><div id="commentList">Loading...</div></div>
 <div class="card"><h3>📩 Feedbacks</h3><div id="feedbackList">No feedback yet</div></div>
 </div>
 
 <div class="bottom"><button id="tab-main" class="active" onclick="showTab('main')">🏠 Main</button><button id="tab-others" onclick="showTab('others')">📂 Others</button></div>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyBT9bXCGb6WgriW1wodo6IeRKOUQ5jdCes",authDomain:"hit-tv-app-40fb9.firebaseapp.com",databaseURL:"https://hit-tv-app-40fb9-default-rtdb.firebaseio.com",projectId:"hit-tv-app-40fb9",storageBucket:"hit-tv-app-40fb9.firebasestorage.app",messagingSenderId:"740828744097",appId:"1:740828744097:web:49104b3522d02de64ce3e0"};
-firebase.initializeApp(firebaseConfig);const db=firebase.database();
-let lineup=[];let programs=[];let audios=[];let pendingAudioData="";let pendingAudioName="";
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+const storage=firebase.storage();
+let lineup=[];let programs=[];let audios=[];
+let pendingFile=null;
 function toArr(l){if(!l)return[];if(Array.isArray(l))return l;return Object.keys(l).sort((a,b)=>a-b).map(k=>l[k]);}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,"&#39;");}
 function timeAgo(t){let d=Math.floor((Date.now()-t)/1000);if(d<60)return "Now Watching 🟢";if(d<3600)return Math.floor(d/60)+" mins ago";return Math.floor(d/3600)+" hrs ago";}
 function showTab(n){document.getElementById('page-main').classList.toggle('active',n==='main');document.getElementById('page-others').classList.toggle('active',n==='others');document.getElementById('tab-main').classList.toggle('active',n==='main');document.getElementById('tab-others').classList.toggle('active',n==='others');}
-function saveTicker(){db.ref('hitTV/ticker').set(document.getElementById('ticker').value);alert("Ticker saved");}
+function saveTicker(){db.ref('hitTV/ticker').set(document.getElementById('ticker').value).then(()=>alert("Ticker saved")).catch(e=>alert("Failed: "+e.message));}
 function saveNowNext(){db.ref('hitTV/nowPlaying').set(document.getElementById('nowPlaying').value);db.ref('hitTV/nextProg').set(document.getElementById('nextProg').value);alert("Saved");}
 function saveViewers(){db.ref('hitTV/viewers').set(document.getElementById('viewers').value);alert("Saved");}
 function saveSingle(){let v=document.getElementById('videoLink').value.trim();if(!v){alert("Put video link first");return;}let dur=parseInt(document.getElementById('singleDuration').value)||0;db.ref('hitTV/videoLink').set(v);db.ref('hitTV/mode').set('single');db.ref('hitTV/singleStart').set(Date.now());if(dur>0){db.ref('hitTV/singleUntil').set(Date.now()+dur*1000);}else{db.ref('hitTV/singleUntil').remove();}alert("✅ LIVE on Single. Line-up still saved.");}
 function backToLineup(){if(!lineup.length){alert("No lineup yet");return;}db.ref('hitTV/mode').set('lineup');db.ref('hitTV/lineupStart').set(Date.now());alert("✅ Back to Line-up");}
 function renderLineup(){document.getElementById('lineupCount').textContent=lineup.length+" songs saved";let h="";lineup.forEach((s,i)=>{h+='<div class="songRow"><div><b>'+(i+1)+'. '+esc(s.name||'Song')+'</b><br><small>'+esc(s.link)+' | '+s.duration+' sec</small></div><button class="delBtn" onclick="removeSong('+i+')">Delete</button></div>';});document.getElementById('lineupList').innerHTML=h||'<p style="color:#888;font-size:12px">No songs yet</p>';}
-function addSong(){let link=document.getElementById('songLink').value.trim();let name=document.getElementById('songName').value.trim()||'Song';let duration=parseInt(document.getElementById('songDuration').value)||180;if(!link){alert("Put song link");return;}lineup.push({link:link,name:name,duration:duration});document.getElementById('songLink').value="";document.getElementById('songName').value="";document.getElementById('songDuration').value="";renderLineup();db.ref('hitTV/lineup').set(lineup);}
+function addSong(){let link=document.getElementById('songLink').value.trim();let name=document.getElementById('songName').value.trim()||'Song';let duration=parseInt(document.getElementById('songDuration').value)||180;if(!link){alert("Put song link");return;}lineup.push({link:link,name:name,duration:duration});document.getElementById('songLink').value="";document.getElementById('songName').value="";document.getElementById('songDuration').value="";renderLineup();db.ref('hitTV/lineup').set(lineup).catch(e=>alert("Failed: "+e.message));}
 function removeSong(i){lineup.splice(i,1);renderLineup();db.ref('hitTV/lineup').set(lineup);}
 function startLineup(){if(!lineup.length){alert("Add songs first");return;}db.ref('hitTV/lineup').set(lineup);db.ref('hitTV/mode').set('lineup');db.ref('hitTV/lineupStart').set(Date.now());db.ref('hitTV/singleUntil').remove();alert("✅ Line-Up Started!");}
 function stopLineup(){db.ref('hitTV/mode').set('single');db.ref('hitTV/lineupStart').remove();alert("Paused. Songs STILL SAVED.");}
@@ -82,10 +80,40 @@ function renderPrograms(){document.getElementById('progCount').textContent=progr
 function addProgram(){let name=document.getElementById('progName').value.trim()||'Program';let link=document.getElementById('progLink').value.trim();let time=document.getElementById('progTime').value;let duration=parseInt(document.getElementById('progDuration').value)||600;if(!link){alert("Put program link");return;}if(!time){alert("Pick time");return;}programs.push({name:name,link:link,time:time,duration:duration});document.getElementById('progName').value="";document.getElementById('progLink').value="";document.getElementById('progDuration').value="";renderPrograms();db.ref('hitTV/programs').set(programs);alert("✅ Program saved! Plays every day at "+time);}
 function removeProgram(i){programs.splice(i,1);renderPrograms();db.ref('hitTV/programs').set(programs);}
 function renderAudios(){let h="";audios.forEach((a,i)=>{h+='<div class="songRow"><div><b>🎵 '+esc(a.name||'Audio')+'</b><br><small>'+esc(a.link).slice(0,60)+'</small></div><button class="delBtn" onclick="removeAudio('+i+')">Delete</button></div>';});document.getElementById('audioListAdmin').innerHTML=h||'<p style="color:#888;font-size:12px">No audios yet</p>';}
-function addAudio(){let name=document.getElementById('audioName').value.trim()||'Audio';let link=document.getElementById('audioLink').value.trim();if(!link){alert("Put audio link");return;}audios.push({name:name,link:link});document.getElementById('audioName').value="";document.getElementById('audioLink').value="";renderAudios();db.ref('hitTV/audios').set(audios);alert("✅ Audio added for Viewers");}
+function addAudio(){let name=document.getElementById('audioName').value.trim()||'Audio';let link=document.getElementById('audioLink').value.trim();if(!link){alert("Put audio link");return;}audios.push({name:name,link:link});document.getElementById('audioName').value="";document.getElementById('audioLink').value="";renderAudios();db.ref('hitTV/audios').set(audios).then(()=>alert("✅ Audio added for Viewers")).catch(e=>alert("❌ Failed: "+e.message));}
 function removeAudio(i){audios.splice(i,1);renderAudios();db.ref('hitTV/audios').set(audios);}
-document.getElementById('audioFile').addEventListener('change',function(e){let f=e.target.files[0];if(!f)return;if(f.size>9000000){alert("File too big - use under 9MB for now, or use link. Your file: "+Math.round(f.size/1000000)+"MB");return;}let r=new FileReader();r.onload=function(){pendingAudioData=r.result;pendingAudioName=f.name;document.getElementById('audioFileName').textContent="✅ Ready: "+f.name+" - press Upload";};r.readAsDataURL(f);});
-function addAudioFromPhone(){let name=document.getElementById('audioName').value.trim()||pendingAudioName||'Audio';if(!pendingAudioData){alert("Choose MP3 from phone first");return;}audios.push({name:name,link:pendingAudioData});document.getElementById('audioName').value="";document.getElementById('audioFile').value="";document.getElementById('audioFileName').textContent="No file chosen";pendingAudioData="";renderAudios();db.ref('hitTV/audios').set(audios);alert("✅ Uploaded! Viewers can now Play + Download it in Audio tab");}
+
+// === FIXED AUDIO UPLOAD - STORAGE NOT DATABASE ===
+document.getElementById('audioFile').addEventListener('change',function(e){
+  let f=e.target.files[0];if(!f)return;
+  if(f.size>25000000){alert("File too big - use under 25MB. Your file: "+Math.round(f.size/1000000)+"MB");return;}
+  pendingFile=f;
+  document.getElementById('audioFileName').textContent="✅ Ready: "+f.name+" - press Upload";
+});
+function addAudioFromPhone(){
+  let name=document.getElementById('audioName').value.trim() || (pendingFile?pendingFile.name:'Audio');
+  if(!pendingFile){alert("Choose MP3 from phone first");return;}
+  document.getElementById('audioFileName').textContent="⏳ Uploading... please wait, don't close";
+  let fileName=Date.now()+"_"+pendingFile.name.replace(/[^a-zA-Z0-9._-]/g,'');
+  let ref=storage.ref('audios/'+fileName);
+  ref.put(pendingFile).then(()=>{
+    return ref.getDownloadURL();
+  }).then((downloadURL)=>{
+    audios.push({name:name,link:downloadURL});
+    return db.ref('hitTV/audios').set(audios);
+  }).then(()=>{
+    document.getElementById('audioName').value="";
+    document.getElementById('audioFile').value="";
+    document.getElementById('audioFileName').textContent="No file chosen";
+    pendingFile=null;
+    renderAudios();
+    alert("✅ REALLY Uploaded! Viewers can now Play + Download it in Audio tab");
+  }).catch((err)=>{
+    alert("❌ FAILED to save: "+err.message);
+    document.getElementById('audioFileName').textContent="❌ Failed: "+err.message;
+  });
+}
+
 function deleteComment(k){if(confirm("Delete this comment?"))db.ref('comments/'+k).remove();}
 function deleteFeedback(k){if(confirm("Delete this feedback?"))db.ref('feedbacks/'+k).remove();}
 function deleteArtist(k){if(confirm("Delete this artist submission?"))db.ref('artistSubmissions/'+k).remove();}
@@ -100,4 +128,4 @@ db.ref('viewersOnline').on('value',snap=>{let v=snap.val()||{};let keys=Object.k
 renderLineup();renderPrograms();renderAudios();
 </script>
 </body>
-</html>
+  </html>
